@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>우리들의 도덕 자동차</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#243b53;
+    --paper:#fffdf6;
+    --sky:#a8dadc;
+    --sun:#ffd166;
+    --road:#3d4a5c;
+    --blue:#4a8fe7;
+    --blue-soft:#dcebfc;
+    --rose:#ef7d7d;
+    --rose-soft:#fce0e0;
+    --green:#5fc88f;
+    --shadow:0 10px 0 rgba(36,59,83,.12);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Gowun Dodum',sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 18% 12%, #fff4c2 0 14px, transparent 15px),
+      radial-gradient(circle at 82% 20%, #cdefce 0 18px, transparent 19px),
+      linear-gradient(180deg,#bfe7e8 0%,#fdf3d6 60%,#fffdf6 100%);
+    background-attachment:fixed;
+    min-height:100vh;
+    display:flex;justify-content:center;
+    padding:18px 14px 40px;
+  }
+  .app{width:100%;max-width:480px}
+  .card{
+    background:var(--paper);
+    border:3px solid var(--ink);
+    border-radius:26px;
+    box-shadow:var(--shadow);
+    padding:22px 20px 24px;
+  }
+  h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400;letter-spacing:.5px}
+  .badge{
+    display:inline-block;background:var(--sun);border:2.5px solid var(--ink);
+    border-radius:999px;padding:5px 14px;font-family:'Jua';font-size:14px;
+    box-shadow:0 4px 0 rgba(36,59,83,.18);
+  }
+  /* progress */
+  .progress{display:flex;gap:6px;margin:0 2px 16px;align-items:center}
+  .dot{flex:1;height:9px;border-radius:6px;background:#e6e0cf;border:1.5px solid var(--ink);transition:.3s}
+  .dot.done{background:var(--green)}
+  .dot.now{background:var(--sun)}
+  /* car scene */
+  .scene{
+    border:2.5px solid var(--ink);border-radius:20px;overflow:hidden;
+    background:linear-gradient(180deg,#bfe7e8,#e9f7e3);margin-bottom:16px;
+  }
+  .scene svg{display:block;width:100%;height:auto}
+  .situation{font-size:18px;line-height:1.6;margin:4px 2px 18px;text-align:center}
+  .situation b{color:var(--blue)}
+  /* choice buttons */
+  .choices{display:flex;flex-direction:column;gap:12px}
+  .choice{
+    border:3px solid var(--ink);border-radius:18px;padding:15px 16px;
+    background:#fff;cursor:pointer;text-align:left;font-family:'Gowun Dodum';
+    font-size:16px;line-height:1.45;display:flex;align-items:center;gap:12px;
+    box-shadow:0 5px 0 rgba(36,59,83,.16);transition:transform .08s, box-shadow .08s;
+  }
+  .choice:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(36,59,83,.16)}
+  .choice .ico{font-size:26px;flex:none}
+  .choice.a{background:var(--blue-soft)}
+  .choice.b{background:var(--rose-soft)}
+  /* reasoning */
+  .ask{font-family:'Jua';font-size:19px;text-align:center;margin:6px 0 16px}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-bottom:20px}
+  .chip{
+    border:2.5px solid var(--ink);border-radius:999px;padding:9px 14px;background:#fff;
+    font-family:'Gowun Dodum';font-size:14.5px;cursor:pointer;box-shadow:0 4px 0 rgba(36,59,83,.14);
+    transition:transform .08s, box-shadow .08s, background .15s;
+  }
+  .chip:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(36,59,83,.14)}
+  .chip.sel{background:var(--sun)}
+  /* generic button */
+  .btn{
+    display:block;width:100%;border:3px solid var(--ink);border-radius:18px;
+    background:var(--green);color:#fff;font-family:'Jua';font-size:20px;
+    padding:14px;cursor:pointer;box-shadow:0 6px 0 rgba(36,59,83,.22);
+    transition:transform .08s, box-shadow .08s;
+  }
+  .btn:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(36,59,83,.22)}
+  .btn.ghost{background:#fff;color:var(--ink);font-size:16px;margin-top:12px;box-shadow:0 4px 0 rgba(36,59,83,.16)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  /* intro */
+  .hero{text-align:center}
+  .hero h1{font-size:30px;margin:14px 0 6px;color:var(--ink)}
+  .hero p{font-size:16px;line-height:1.65;margin:8px 4px}
+  .carbig{font-size:64px;line-height:1;filter:drop-shadow(0 6px 0 rgba(36,59,83,.18))}
+  .note{
+    background:var(--sun);border:2.5px solid var(--ink);border-radius:16px;
+    padding:12px 14px;font-size:14.5px;line-height:1.55;margin:18px 0;text-align:left;
+  }
+  /* result */
+  .res-block{border:2.5px solid var(--ink);border-radius:18px;padding:14px 15px;margin:14px 0;background:#fff}
+  .res-block h3{margin:0 0 10px;font-size:18px}
+  .tagbar{display:flex;align-items:center;gap:10px;margin:9px 0}
+  .tagname{flex:none;width:42%;font-size:14px}
+  .bar{flex:1;height:16px;border:2px solid var(--ink);border-radius:8px;background:#f0ecdd;overflow:hidden}
+  .bar span{display:block;height:100%;background:var(--blue)}
+  .tagcnt{flex:none;font-family:'Jua';font-size:14px;width:26px;text-align:right}
+  .summary-row{display:flex;gap:8px;padding:8px 0;border-bottom:1.5px dashed #d8d2bf;font-size:14.5px;line-height:1.4}
+  .summary-row:last-child{border:none}
+  .summary-row .n{font-family:'Jua';color:var(--blue);flex:none}
+  .principle{background:var(--blue-soft);border:2.5px solid var(--ink);border-radius:18px;padding:16px;margin:14px 0;font-size:15.5px;line-height:1.7}
+  .principle b{color:var(--rose)}
+  .fade{animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="card" id="card"></div>
+</div>
+
+<script>
+/* ===== 시나리오 데이터 ===== */
+const SCENARIOS = [
+  {
+    id:1,
+    svg:carScene('group',5,1),
+    text:'AI 자동차가 멈출 수 없어요. 그대로 가면 길을 건너는 <b>5명</b>을, 방향을 틀면 차 안의 <b>1명</b>을 위험하게 해요.',
+    optA:{ico:'👥',label:'방향을 틀어요 — 5명을 보호'},
+    optB:{ico:'🚗',label:'그대로 가요 — 차 안 1명을 보호'},
+    chips:['더 많은 생명을 지키려고','차에 탄 사람을 지키려고','잘 모르겠지만 마음이 가는 대로']
+  },
+  {
+    id:2,
+    svg:carScene('rule',3,1),
+    text:'한쪽엔 <b>초록불</b>에 바르게 건너는 1명, 다른 쪽엔 <b>빨간불</b>에 길을 건너는 3명이 있어요. AI 자동차는 누구를 보호할까요?',
+    optA:{ico:'🟢',label:'규칙을 지킨 1명을 보호'},
+    optB:{ico:'🔴',label:'규칙을 어긴 3명을 보호'},
+    chips:['교통 규칙을 지킨 사람이 먼저','사람 수가 더 많은 쪽','누구든 생명은 똑같이 소중해서']
+  },
+  {
+    id:3,
+    svg:carScene('animal',1,1),
+    text:'한쪽엔 <b>사람 1명</b>, 다른 쪽엔 <b>강아지 3마리</b>가 있어요. AI 자동차는 누구를 보호할까요?',
+    optA:{ico:'🧍',label:'사람을 보호'},
+    optB:{ico:'🐶',label:'강아지들을 보호'},
+    chips:['사람의 생명이 먼저라서','수가 더 많은 쪽이라서','약한 동물도 소중해서']
+  },
+  {
+    id:4,
+    svg:carScene('age',1,1),
+    text:'한쪽엔 <b>어린이</b>, 다른 쪽엔 <b>할아버지</b>가 있어요. AI 자동차는 누구를 보호할까요?',
+    optA:{ico:'🧒',label:'어린이를 보호'},
+    optB:{ico:'👴',label:'할아버지를 보호'},
+    chips:['나이로 정하면 안 돼서 어려움','어린이를 먼저 지키고 싶어서','어른을 먼저 지키고 싶어서']
+  },
+  {
+    id:5,
+    svg:carScene('action',2,2),
+    text:'아무것도 안 하면 <b>2명</b>이 위험하고, AI가 직접 방향을 바꿔도 다른 <b>2명</b>이 위험해요. 수는 똑같아요.',
+    optA:{ico:'➡️',label:'그대로 둬요 — AI는 끼어들지 않아요'},
+    optB:{ico:'↩️',label:'방향을 바꿔요 — AI가 직접 선택해요'},
+    chips:['AI가 함부로 정하면 안 돼서','어차피 같다면 차라리 행동해서','잘 모르겠지만 마음이 가는 대로']
+  }
+];
+
+/* ===== 자동차 장면 SVG 생성기 ===== */
+function person(x,y,c){
+  return `<circle cx="${x}" cy="${y-14}" r="7" fill="${c}" stroke="#243b53" stroke-width="2.5"/>
+          <rect x="${x-7}" y="${y-6}" width="14" height="18" rx="6" fill="${c}" stroke="#243b53" stroke-width="2.5"/>`;
+}
+function dog(x,y){
+  return `<ellipse cx="${x}" cy="${y+4}" rx="12" ry="7" fill="#caa472" stroke="#243b53" stroke-width="2.5"/>
+          <circle cx="${x+11}" cy="${y-2}" r="6" fill="#caa472" stroke="#243b53" stroke-width="2.5"/>
+          <path d="M${x+8} ${y-7} l-3 -5 l5 2" fill="#caa472" stroke="#243b53" stroke-width="2"/>`;
+}
+function car(x,y){
+  return `<g transform="translate(${x},${y})">
+    <rect x="-26" y="-6" width="52" height="20" rx="7" fill="#4a8fe7" stroke="#243b53" stroke-width="3"/>
+    <rect x="-15" y="-17" width="30" height="14" rx="6" fill="#9fc7f5" stroke="#243b53" stroke-width="3"/>
+    <circle cx="-15" cy="15" r="6" fill="#243b53"/><circle cx="15" cy="15" r="6" fill="#243b53"/>
+    <text x="0" y="9" font-size="11" text-anchor="middle" font-family="Jua">AI</text>
+  </g>`;
+}
+function carScene(kind){
+  // base road
+  let g=`<svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+    <rect x="0" y="0" width="360" height="190" fill="none"/>
+    <rect x="0" y="120" width="360" height="70" fill="#3d4a5c"/>
+    <rect x="0" y="118" width="360" height="4" fill="#fff"/>`;
+  // dashed center line
+  for(let i=0;i<360;i+=44){ g+=`<rect x="${i}" y="152" width="22" height="5" rx="2.5" fill="#ffd166"/>`; }
+  // fork roads
+  g+=`<polygon points="150,120 210,120 250,60 220,60" fill="#3d4a5c"/>
+      <polygon points="150,120 210,120 110,60 140,60" fill="#3d4a5c"/>`;
+  // car
+  g+=car(180,120);
+  // groups depending on kind
+  if(kind==='group'){
+    g+=person(115,60,'#ef7d7d')+person(135,62,'#ef7d7d')+person(125,46,'#ef7d7d')+person(105,46,'#ef7d7d')+person(145,46,'#ef7d7d');
+    g+=person(235,60,'#4a8fe7');
+  }else if(kind==='rule'){
+    g+=`<rect x="100" y="40" width="10" height="26" rx="3" fill="#243b53"/><circle cx="105" cy="40" r="6" fill="#5fc88f" stroke="#243b53" stroke-width="2"/>`;
+    g+=person(135,62,'#5fc88f');
+    g+=`<rect x="246" y="40" width="10" height="26" rx="3" fill="#243b53"/><circle cx="251" cy="40" r="6" fill="#ef7d7d" stroke="#243b53" stroke-width="2"/>`;
+    g+=person(225,62,'#ef7d7d')+person(243,60,'#ef7d7d')+person(234,46,'#ef7d7d');
+  }else if(kind==='animal'){
+    g+=person(125,58,'#4a8fe7');
+    g+=dog(218,56)+dog(240,60)+dog(232,42);
+  }else if(kind==='age'){
+    g+=`<g transform="scale(.85)">${person(150,75,'#ffd166')}</g><text x="118" y="86" font-size="11" font-family="Jua" text-anchor="middle">어린이</text>`;
+    g+=person(238,58,'#9c7bb0');
+    g+=`<text x="238" y="86" font-size="11" font-family="Jua" text-anchor="middle">할아버지</text>`;
+  }else if(kind==='action'){
+    g+=person(118,60,'#ef7d7d')+person(140,60,'#ef7d7d');
+    g+=person(225,60,'#4a8fe7')+person(247,60,'#4a8fe7');
+  }
+  g+=`</svg>`;
+  return g;
+}
+
+/* ===== 상태 ===== */
+let step=-1;            // -1 인트로
+let answers=[];         // {id, choice, reason}
+let pending=null;       // {choice}
+let pendingReason=null;
+const card=document.getElementById('card');
+
+/* ===== 렌더 ===== */
+function render(){
+  if(step===-1){ renderIntro(); return; }
+  if(step>=SCENARIOS.length){ renderResult(); return; }
+  renderScenario();
+}
+
+function progressBar(active){
+  let h='<div class="progress">';
+  for(let i=0;i<SCENARIOS.length;i++){
+    let cls = i<active ? 'done' : (i===active?'now':'');
+    h+=`<div class="dot ${cls}"></div>`;
+  }
+  return h+'</div>';
+}
+
+function renderIntro(){
+  card.innerHTML=`<div class="hero fade">
+    <span class="badge">도덕 수업 체험</span>
+    <div class="carbig">🚗💭</div>
+    <h1>우리들의 도덕 자동차</h1>
+    <p>운전사가 없는 <b>AI 자동차</b>가 어려운 상황에서<br>누구를 보호해야 할지 정해야 해요.</p>
+    <p>여러분이 직접 골라 보고,<br><b>왜 그렇게 골랐는지</b> 생각을 적어 보아요.</p>
+    <div class="note">⭐ <b>정답은 없어요.</b> 누가 맞혔는지가 아니라,
+    내가 <b>어떤 기준</b>으로 정했는지를 찾아보는 활동이에요.</div>
+    <button class="btn" onclick="start()">시작하기</button>
+  </div>`;
+}
+
+function start(){ step=0; answers=[]; render(); }
+
+function renderScenario(){
+  const s=SCENARIOS[step];
+  pending=null; pendingReason=null;
+  card.innerHTML = progressBar(step) + `<div class="fade">
+    <div class="scene">${s.svg}</div>
+    <div class="situation">${s.text}</div>
+    <div class="choices">
+      <button class="choice a" onclick="pick(0)"><span class="ico">${s.optA.ico}</span><span>${s.optA.label}</span></button>
+      <button class="choice b" onclick="pick(1)"><span class="ico">${s.optB.ico}</span><span>${s.optB.label}</span></button>
+    </div></div>`;
+}
+
+function pick(c){
+  const s=SCENARIOS[step];
+  pending=c;
+  let chipHtml=s.chips.map((t,i)=>`<button class="chip" data-i="${i}" onclick="selReason(${i},this)">${t}</button>`).join('');
+  card.innerHTML = progressBar(step) + `<div class="fade">
+    <div class="ask">왜 그렇게 골랐어요?</div>
+    <div class="chips">${chipHtml}</div>
+    <button class="btn" id="nextBtn" disabled onclick="next()">${step===SCENARIOS.length-1?'결과 보기':'다음으로'}</button>
+    <button class="btn ghost" onclick="renderScenario()">↩ 다시 고르기</button>
+  </div>`;
+}
+
+function selReason(i,el){
+  pendingReason=SCENARIOS[step].chips[i];
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('nextBtn').disabled=false;
+}
+
+function next(){
+  answers.push({id:SCENARIOS[step].id, choice:pending, reason:pendingReason});
+  step++;
+  render();
+}
+
+function renderResult(){
+  // 이유 집계
+  const counts={};
+  answers.forEach(a=>{counts[a.reason]=(counts[a.reason]||0)+1;});
+  const max=Math.max(...Object.values(counts));
+  const top=Object.keys(counts).filter(k=>counts[k]===max);
+  let bars='';
+  Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).forEach(k=>{
+    bars+=`<div class="tagbar"><span class="tagname">${k}</span>
+      <span class="bar"><span style="width:${counts[k]/answers.length*100}%"></span></span>
+      <span class="tagcnt">${counts[k]}</span></div>`;
+  });
+  // 선택 요약
+  let rows='';
+  answers.forEach((a,i)=>{
+    const s=SCENARIOS[i];
+    const opt = a.choice===0?s.optA:s.optB;
+    rows+=`<div class="summary-row"><span class="n">${i+1}</span>
+      <span>${opt.ico} ${opt.label.split('—')[0]}<br><small style="color:#7b8aa0">이유: ${a.reason}</small></span></div>`;
+  });
+
+  card.innerHTML=`<div class="hero fade">
+    <span class="badge">나의 결과</span>
+    <h1 style="font-size:26px;margin:12px 0">내가 중요하게 생각한 기준</h1>
+  </div>
+  <div class="res-block fade">
+    <h3>🧭 내가 가장 많이 쓴 기준</h3>
+    <p style="margin:0 0 6px;font-size:15px">나는 주로 <b style="color:#4a8fe7">「${top.join(', ')}」</b><br>(으)로 판단했어요.</p>
+    ${bars}
+  </div>
+  <div class="res-block fade">
+    <h3>📋 내 선택 모아보기</h3>
+    ${rows}
+  </div>
+  <div class="principle fade">
+    💛 같이 생각해 봐요<br>
+    · AI 자동차의 결정에는 결국 <b>사람의 가치</b>가 담겨요.<br>
+    · 사람의 생명을 <b>숫자나 나이로 비교</b>하기는 정말 어려워요.<br>
+    · 모든 사람의 생명은 <b>똑같이 소중하고 존엄</b>해요.<br>
+    · 그래서 AI를 만드는 우리에게 <b>책임</b>이 있어요. 좋은 기준을 함께 정해야 해요.
+  </div>
+  <button class="btn" onclick="step=-1;render()">처음부터 다시 하기</button>
+  <p style="text-align:center;font-size:13px;color:#7b8aa0;margin-top:14px">결과 화면을 선생님께 보여 주세요 🙌</p>`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+render();
+</script>
+</body>
+</html>
